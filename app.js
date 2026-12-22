@@ -1,4 +1,4 @@
-const PHONE="201297416032";
+const PHONE="201215414398";
 let lang="ar", active="الكل";
 const $=s=>document.querySelector(s);
 const wa=msg=>"https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg);
