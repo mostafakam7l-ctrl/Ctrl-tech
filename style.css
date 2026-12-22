@@ -7,4 +7,4 @@ body.en{font-family:Inter,sans-serif;direction:ltr}body.en .hero,body.en .sectio
 .product-visual{height:230px;overflow:hidden;padding:0;background:#07111f}
 .product-visual img{width:100%;height:100%;object-fit:contain;display:block}
 @media(max-width:650px){.product-visual{height:190px}.product h3{font-size:14px}.price{font-size:13px}}
-.count{display:none}
+.count{display:none!important}
