@@ -60,7 +60,6 @@ function renderProducts(){
           <span class="price">${p.price?Number(p.price).toLocaleString()+(lang==="ar"?" جنيه":" EGP"):(lang==="ar"?"اسأل عن السعر":"Ask for price")}</span>
           <span class="stock">${p.stock||""}</span>
         </div>
-        <a class="ask" href="product.html?id=${p.id}">${lang==="ar"?"عرض التفاصيل":"View details"}</a>
         <a class="ask" target="_blank" href="${askUrl}">
           ${lang==="ar"?"اسأل عن المنتج ↗":"Ask about product ↗"}
         </a>
