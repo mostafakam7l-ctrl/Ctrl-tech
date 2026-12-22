@@ -1,4 +1,4 @@
-const PHONE="201215414398";
+const PHONE="201297416032";
 let lang="ar", active="الكل";
 const $=s=>document.querySelector(s);
 const wa=msg=>"https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg);
@@ -44,11 +44,15 @@ function renderProducts(){
   );
   $("#productCount").textContent=lang==="ar"?`${items.length} منتج`:`${items.length} products`;
   $("#empty").classList.toggle("hidden",items.length>0);
-  $("#productGrid").innerHTML=items.map(p=>`
+  $("#productGrid").innerHTML=items.map(p=>{
+    const imgUrl=p.image?new URL(p.image.replace("product-","share-").replace(".webp",".html"),location.href).href:"";
+    const msg=(lang==="ar"?"مرحبًا، أريد الاستفسار عن: ":"Hello, I want to ask about: ")+p.name+(imgUrl?"\n"+imgUrl:"");
+    const askUrl=wa(msg);
+    return `
     <article class="product">
-      <div class="product-visual">
+      <a class="product-visual" target="_blank" href="${askUrl}" aria-label="${p.name}">
         ${p.image?`<img src="${p.image}" alt="${p.name}" loading="lazy">`:(p.icon||"▣")}
-      </div>
+      </a>
       <div class="product-body">
         <div class="product-cat">${lang==="en"?(mapCat[p.category]||p.category):p.category}</div>
         <h3>${p.name}</h3>
@@ -57,11 +61,11 @@ function renderProducts(){
           <span class="price">${p.price?Number(p.price).toLocaleString()+(lang==="ar"?" جنيه":" EGP"):(lang==="ar"?"اسأل عن السعر":"Ask for price")}</span>
           <span class="stock">${p.stock||""}</span>
         </div>
-        <a class="ask" target="_blank" href="${wa((lang==="ar"?"مرحبًا، أريد الاستفسار عن: ":"Hello, I want to ask about: ")+p.name)}">
+        <a class="ask" target="_blank" href="${askUrl}">
           ${lang==="ar"?"اسأل عن المنتج ↗":"Ask about product ↗"}
         </a>
       </div>
-    </article>`).join("");
+    </article>`}).join("");
 }
 
 $("#search").addEventListener("input",renderProducts);
