@@ -1,4 +1,6 @@
 window.MA_PRODUCTS = [
+ {id:18,name:"شاحن سامسونج 65W",category:"شواحن وباور",spec:"14V 3A - مقاس 6.5x4.4 مم",price:"",image:"product-7.webp",stock:"اسأل عن التوفر"},
+ {id:19,name:"هب USB سبع مخارج APlus",category:"إكسسوارات",spec:"USB 3.0 - سرعة 5Gbps",price:"",image:"product-8.webp",stock:"اسأل عن التوفر"},
  {id:12,name:"سبيكر GAMMA",category:"سماعات وسبيكرات",spec:"اسأل عن الموديل والمواصفات",price:"",image:"product-1.webp",stock:"اسأل عن التوفر"},
  {id:13,name:"شنطة لابتوب يد",category:"شنط لابتوب",spec:"ألوان ومقاسات مختلفة",price:"",image:"product-2.webp",stock:"اسأل عن التوفر"},
  {id:14,name:"شنطة ظهر لابتوب",category:"شنط لابتوب",spec:"ألوان مختلفة",price:"",image:"product-3.webp",stock:"اسأل عن التوفر"},
