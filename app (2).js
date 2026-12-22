@@ -1,0 +1,82 @@
+const PHONE="201297416032";
+let lang="ar", active="الكل";
+const $=s=>document.querySelector(s);
+const wa=msg=>"https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg);
+
+["#headerWa","#contactWa","#floatWa"].forEach(s=>{
+  const el=$(s);
+  if(el) el.href=wa("مرحبًا Ctrl Tech، أريد الاستفسار عن منتجاتكم وخدماتكم.");
+});
+
+const categories=[
+ ["الكل","All"],
+ ["كمبيوتر","Desktops"],
+ ["قطع غيار","Components"],
+ ["إكسسوارات","Accessories"],
+ ["سماعات 2B","2B Headphones"],
+ ["سماعات وسبيكرات","Headphones & Speakers"],
+ ["كابلات وأسلاك نت","Cables & Network Wires"],
+ ["شنط لابتوب","Laptop Bags"],
+ ["راوترات وشبكات","Routers & Networks"],
+ ["شواحن وباور","Chargers & Power"],
+ ["كاميرات مراقبة","CCTV"],
+ ["أدوات صيانة","Repair Tools"]
+];
+
+const mapCat=Object.fromEntries(categories.slice(1).map(x=>x));
+
+function renderCats(){
+  $("#categories").innerHTML=categories.map(([ar,en])=>{
+    const cat=ar==="الكل"?"الكل":ar;
+    const selected=active===cat;
+    return `<button class="cat ${selected?"active":""}" data-cat="${cat}">${lang==="ar"?ar:en}</button>`;
+  }).join("");
+  document.querySelectorAll(".cat").forEach(b=>{
+    b.onclick=()=>{ active=b.dataset.cat; renderCats(); renderProducts(); };
+  });
+}
+
+function renderProducts(){
+  const q=$("#search").value.toLowerCase();
+  const items=(window.MA_PRODUCTS||[]).filter(p=>
+    (active==="الكل"||p.category===active)&&
+    [p.name,p.category,p.spec].join(" ").toLowerCase().includes(q)
+  );
+  $("#productCount").textContent=lang==="ar"?`${items.length} منتج`:`${items.length} products`;
+  $("#empty").classList.toggle("hidden",items.length>0);
+  $("#productGrid").innerHTML=items.map(p=>`
+    <article class="product">
+      <div class="product-visual">
+        ${p.image?`<img src="${p.image}" alt="${p.name}" loading="lazy">`:(p.icon||"▣")}
+      </div>
+      <div class="product-body">
+        <div class="product-cat">${lang==="en"?(mapCat[p.category]||p.category):p.category}</div>
+        <h3>${p.name}</h3>
+        <div class="spec">${p.spec||""}</div>
+        <div class="price-row">
+          <span class="price">${p.price?Number(p.price).toLocaleString()+(lang==="ar"?" جنيه":" EGP"):(lang==="ar"?"اسأل عن السعر":"Ask for price")}</span>
+          <span class="stock">${p.stock||""}</span>
+        </div>
+        <a class="ask" target="_blank" href="${wa((lang==="ar"?"مرحبًا، أريد الاستفسار عن: ":"Hello, I want to ask about: ")+p.name)}">
+          ${lang==="ar"?"اسأل عن المنتج ↗":"Ask about product ↗"}
+        </a>
+      </div>
+    </article>`).join("");
+}
+
+$("#search").addEventListener("input",renderProducts);
+$("#langBtn").onclick=()=>{
+  lang=lang==="ar"?"en":"ar";
+  document.body.classList.toggle("en",lang==="en");
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $("#langBtn").textContent=lang==="ar"?"EN":"عربي";
+  document.querySelectorAll("[data-ar]").forEach(el=>{ el.innerHTML=el.dataset[lang]; });
+  $("#search").placeholder=lang==="ar"?"ابحث عن منتج...":"Search products...";
+  renderCats(); renderProducts();
+};
+$("#menuBtn").onclick=()=>$("#nav").classList.toggle("open");
+document.querySelectorAll("nav a").forEach(a=>{ a.onclick=()=>$("#nav").classList.remove("open"); });
+$("#year").textContent=new Date().getFullYear();
+renderCats();
+renderProducts();
