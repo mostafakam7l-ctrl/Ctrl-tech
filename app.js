@@ -1,5 +1,4 @@
-
-const PHONE="201097416032";
+const PHONE="201297416032";
 let lang="ar", active="الكل";
 const $=s=>document.querySelector(s);
 const wa=msg=>"https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg);
@@ -32,78 +31,52 @@ function renderCats(){
     const selected=active===cat;
     return `<button class="cat ${selected?"active":""}" data-cat="${cat}">${lang==="ar"?ar:en}</button>`;
   }).join("");
-
   document.querySelectorAll(".cat").forEach(b=>{
-    b.onclick=()=>{
-      active=b.dataset.cat;
-      renderCats();
-      renderProducts();
-    };
+    b.onclick=()=>{ active=b.dataset.cat; renderCats(); renderProducts(); };
   });
 }
 
 function renderProducts(){
   const q=$("#search").value.toLowerCase();
-
   const items=(window.MA_PRODUCTS||[]).filter(p=>
     (active==="الكل"||p.category===active)&&
     [p.name,p.category,p.spec].join(" ").toLowerCase().includes(q)
   );
-
-  $("#productCount").textContent=lang==="ar"
-    ?`${items.length} منتج`
-    :`${items.length} products`;
-
+  $("#productCount").textContent=lang==="ar"?`${items.length} منتج`:`${items.length} products`;
   $("#empty").classList.toggle("hidden",items.length>0);
-
   $("#productGrid").innerHTML=items.map(p=>`
     <article class="product">
       <div class="product-visual">
-        ${p.image
-          ? `<img src="${p.image}" alt="${p.name}" loading="lazy">`
-          : (p.icon||"▣")}
+        ${p.image?`<img src="${p.image}" alt="${p.name}" loading="lazy">`:(p.icon||"▣")}
       </div>
       <div class="product-body">
         <div class="product-cat">${lang==="en"?(mapCat[p.category]||p.category):p.category}</div>
         <h3>${p.name}</h3>
         <div class="spec">${p.spec||""}</div>
         <div class="price-row">
-          <span class="price">${p.price
-            ? Number(p.price).toLocaleString()+(lang==="ar"?" جنيه":" EGP")
-            : (lang==="ar"?"اسأل عن السعر":"Ask for price")}</span>
+          <span class="price">${p.price?Number(p.price).toLocaleString()+(lang==="ar"?" جنيه":" EGP"):(lang==="ar"?"اسأل عن السعر":"Ask for price")}</span>
           <span class="stock">${p.stock||""}</span>
         </div>
-        <a class="ask" target="_blank"
-          href="${wa((lang==="ar"?"مرحبًا، أريد الاستفسار عن: ":"Hello, I want to ask about: ")+p.name)}">
+        <a class="ask" target="_blank" href="${wa((lang==="ar"?"مرحبًا، أريد الاستفسار عن: ":"Hello, I want to ask about: ")+p.name)}">
           ${lang==="ar"?"اسأل عن المنتج ↗":"Ask about product ↗"}
         </a>
       </div>
-    </article>
-  `).join("");
+    </article>`).join("");
 }
 
 $("#search").addEventListener("input",renderProducts);
-
 $("#langBtn").onclick=()=>{
   lang=lang==="ar"?"en":"ar";
   document.body.classList.toggle("en",lang==="en");
   document.documentElement.lang=lang;
   document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   $("#langBtn").textContent=lang==="ar"?"EN":"عربي";
-  document.querySelectorAll("[data-ar]").forEach(el=>{
-    el.innerHTML=el.dataset[lang];
-  });
+  document.querySelectorAll("[data-ar]").forEach(el=>{ el.innerHTML=el.dataset[lang]; });
   $("#search").placeholder=lang==="ar"?"ابحث عن منتج...":"Search products...";
-  renderCats();
-  renderProducts();
+  renderCats(); renderProducts();
 };
-
 $("#menuBtn").onclick=()=>$("#nav").classList.toggle("open");
-
-document.querySelectorAll("nav a").forEach(a=>{
-  a.onclick=()=>$("#nav").classList.remove("open");
-});
-
+document.querySelectorAll("nav a").forEach(a=>{ a.onclick=()=>$("#nav").classList.remove("open"); });
 $("#year").textContent=new Date().getFullYear();
 renderCats();
 renderProducts();
