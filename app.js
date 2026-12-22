@@ -49,17 +49,18 @@ function renderProducts(){
     const askUrl=wa(msg);
     return `
     <article class="product">
-      <a class="product-visual" target="_blank" href="${askUrl}" aria-label="${p.name}">
+      <a class="product-visual" href="product.html?id=${p.id}" aria-label="${p.name}">
         ${p.image?`<img src="${p.image}" alt="${p.name}" loading="lazy">`:(p.icon||"▣")}
       </a>
       <div class="product-body">
         <div class="product-cat">${lang==="en"?(mapCat[p.category]||p.category):p.category}</div>
-        <h3>${p.name}</h3>
+        <h3><a href="product.html?id=${p.id}">${p.name}</a></h3>
         <div class="spec">${p.spec||""}</div>
         <div class="price-row">
           <span class="price">${p.price?Number(p.price).toLocaleString()+(lang==="ar"?" جنيه":" EGP"):(lang==="ar"?"اسأل عن السعر":"Ask for price")}</span>
           <span class="stock">${p.stock||""}</span>
         </div>
+        <a class="ask" href="product.html?id=${p.id}">${lang==="ar"?"عرض التفاصيل":"View details"}</a>
         <a class="ask" target="_blank" href="${askUrl}">
           ${lang==="ar"?"اسأل عن المنتج ↗":"Ask about product ↗"}
         </a>
