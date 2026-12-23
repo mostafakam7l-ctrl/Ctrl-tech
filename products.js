@@ -97,7 +97,7 @@ window.MA_PRODUCTS = [
  {id:44,name:"ماوس HP M30 سلكي",category:"إكسسوارات",spec:"Wired Mouse - USB",details:"Wired Mouse - USB. اسأل عن السعر والتوفر والألوان المتاحة.",price:"",image:"product-20.webp",stock:"اسأل عن التوفر"},
  {id:45,name:"ماوس جيمنج Redragon M609",category:"إكسسوارات",spec:"3200 DPI - 6 أزرار",details:"3200 DPI - 6 أزرار. اسأل عن السعر والتوفر والألوان المتاحة.",price:"",image:"product-21.webp",stock:"اسأل عن التوفر"},
  {id:46,name:"ماوس Gamma M-63",category:"إكسسوارات",spec:"سلكي USB",details:"سلكي USB. اسأل عن السعر والتوفر والألوان المتاحة.",price:"",image:"product-22.webp",stock:"اسأل عن التوفر"},
- {id:47,name:"ماوس Zero أحمر سلكي",category:"إكسسوارات",spec:"Optical Mouse - USB",details:"Optical Mouse - USB. اسأل عن السعر والتوفر والألوان المتاحة.",price:"",image:"product-23.webp",stock:"اسأل عن التوفر"},
+ {id:47,name:"ماوس Zero أحمر سلكي",category:"إكسسوارات",spec:"Optical Mouse - USB",details:"Optical Mouse - USB. اسأل عن السعر والتوفر والألوان المتاحة.",price:"100",image:"product-23.webp",stock:"اسأل عن التوفر"},
  {id:48,name:"ماوس Zero ZR-1100 لاسلكي",category:"إكسسوارات",spec:"Photoelectric - 1000 DPI",details:"Photoelectric - 1000 DPI. اسأل عن السعر والتوفر والألوان المتاحة.",price:"",image:"product-24.webp",stock:"اسأل عن التوفر"},
  {id:49,name:"ماوس Zero ZR-1040 لاسلكي",category:"إكسسوارات",spec:"Wireless Mouse",details:"Wireless Mouse. اسأل عن السعر والتوفر والألوان المتاحة.",price:"",image:"product-25.webp",stock:"اسأل عن التوفر"},
  {id:50,name:"ماوس Zero ZA-1030 لاسلكي",category:"إكسسوارات",spec:"Wireless Mouse",details:"Wireless Mouse. اسأل عن السعر والتوفر والألوان المتاحة.",price:"",image:"product-26.webp",stock:"اسأل عن التوفر"},
