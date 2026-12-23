@@ -8,7 +8,7 @@ const wa=msg=>"https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg);
   if(el) el.href=wa("مرحبًا Ctrl Tech، أريد الاستفسار عن منتجاتكم وخدماتكم.");
 });
 
-window.MA_PRODUCTS=[...(window.NEW_PRODUCTS||[]),...(window.MA_PRODUCTS||[])].filter((p,i,arr)=>arr.findIndex(x=>x.id===p.id)===i);
+window.MA_PRODUCTS=[...(window.NEW_PRODUCTS||[]),...(window.MA_PRODUCTS||[])].filter(p=>p.image).filter((p,i,arr)=>arr.findIndex(x=>x.id===p.id)===i);
 const _cats=[...new Set(window.MA_PRODUCTS.map(p=>p.category).filter(Boolean))];
 const categories=[["الكل","All"],..._cats.map(x=>[x,x])];
 const _oldCategories=[
