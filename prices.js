@@ -1,1 +1,1 @@
-window.PRICE_OVERRIDES = {"334":"100"};
+window.PRICE_OVERRIDES = {};
