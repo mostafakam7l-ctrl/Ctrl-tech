@@ -5,12 +5,12 @@
   <meta name="theme-color" content="#07111f">
   <meta name="description" content="Ctrl Tech - بيع إكسسوارات الكمبيوتر وكاميرات المراقبة وخدمات الصيانة والتركيب في أسيوط.">
   <title>Ctrl Tech | Computer & CCTV</title>
-  <link rel="stylesheet" href="style.css?v=43">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b5ed7"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
+  <link rel="stylesheet" href="style.css?v=69">
+</head>
 <body>
 <header class="topbar">
   <a class="brand" href="#"><img class="brand-logo" src="logo.png" alt="Ctrl Tech"><span><b>CTRL TECH</b><small>COMPUTER • ACCESSORIES • CCTV</small></span></a>
-  <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة">☰</button>
+  <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة"><span></span><span></span><span></span></button>
   <nav id="nav"><a href="#home" data-ar="الرئيسية" data-en="Home">الرئيسية</a><a href="#products" data-ar="المنتجات" data-en="Products">المنتجات</a><a href="#services" data-ar="الصيانة" data-en="Services">الصيانة</a><a href="#about" data-ar="من نحن" data-en="About">من نحن</a><a href="#contact" data-ar="تواصل معنا" data-en="Contact">تواصل معنا</a></nav>
   <div class="header-actions"><button class="lang" id="langBtn">EN</button><a class="wa small" id="headerWa" href="https://wa.me/201215414398" target="_blank">واتساب</a></div>
 </header>
@@ -38,12 +38,5 @@
 </main>
 <footer><a class="brand" href="#"><img class="brand-logo" src="logo.png" alt="Ctrl Tech"><span><b>CTRL TECH</b><small>COMPUTER • ACCESSORIES • CCTV</small></span></a><span>© <span id="year"></span> CTRL TECH. All rights reserved.</span><span>SALES • REPAIR • UPGRADES</span></footer>
 <a class="floating-wa" id="floatWa" href="https://wa.me/201215414398" target="_blank" aria-label="واتساب">✆</a>
-<script src="products.js?v=43"></script><script>document.write('<script src="new-products.js?t='+Date.now()+'"><\/script><script src="prices.js?t='+Date.now()+'"><\/script>')</script><script>window.MA_PRODUCTS=[...(window.NEW_PRODUCTS||[]),...(window.MA_PRODUCTS||[])];window.MA_PRODUCTS.forEach(p=>{if(window.PRICE_OVERRIDES&&window.PRICE_OVERRIDES[p.id])p.price=window.PRICE_OVERRIDES[p.id]});</script><script src="app.js?v=43"></script>
-<button id="installBtn" style="display:none;position:fixed;bottom:84px;inset-inline-start:14px;z-index:999;background:#0b5ed7;color:#fff;border:0;border-radius:14px;padding:13px 18px;font-weight:900;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.25)">📲 ثبّت تطبيق Ctrl Tech</button>
-<script>
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block'});
-document.getElementById('installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBtn').style.display='none'};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}
-</script>
+<script src="products.js?v=69"></script><script src="app.js?v=69"></script>
 </body></html>
