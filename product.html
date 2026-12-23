@@ -12,7 +12,7 @@ h2{margin:30px 0 14px}.rel{display:grid;grid-template-columns:repeat(3,1fr);gap:
 </style></head><body>
 <header class="topbar"><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Ctrl Tech" style="width:46px;height:46px;object-fit:contain"><span><b>CTRL TECH</b><small>COMPUTER • ACCESSORIES • CCTV</small></span></a><a class="wa small" href="https://wa.me/201215414398" target="_blank">واتساب</a></header>
 <main class="wrap"><a class="back" href="index.html#products">← رجوع للمنتجات</a><div id="box">جاري التحميل...</div><h2>منتجات تانية ممكن تعجبك</h2><div class="rel" id="rel"></div></main>
-<script>document.write('<script src="products.js?t='+Date.now()+'"><\/script>')</script><script>
+<script src="products.js?v=43"></script><script>document.write('<script src="new-products.js?t='+Date.now()+'"><\/script><script src="prices.js?t='+Date.now()+'"><\/script>')</script><script>window.MA_PRODUCTS=[...(window.NEW_PRODUCTS||[]),...(window.MA_PRODUCTS||[])];window.MA_PRODUCTS.forEach(p=>{if(window.PRICE_OVERRIDES&&window.PRICE_OVERRIDES[p.id])p.price=window.PRICE_OVERRIDES[p.id]});</script><script>
 const id=new URLSearchParams(location.search).get('id');
 const list=window.MA_PRODUCTS||[];const p=list.find(x=>String(x.id)===String(id))||list[0];
 document.title='Ctrl Tech | '+p.name;
