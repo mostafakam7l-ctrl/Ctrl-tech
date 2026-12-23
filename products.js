@@ -1,4 +1,6 @@
 window.MA_PRODUCTS = [
+ {id:77,name:"بادة ماوس جيمينج L-11",category:"إكسسوارات",spec:"Gaming Mouse Pad - Silk Gliding - شكل سجادة",details:"Gaming Mouse Pad - Silk Gliding - شكل سجادة. اسأل عن السعر والتوفر.",price:"",image:"product-53.webp",stock:"اسأل عن التوفر"},
+ {id:78,name:"سبيكر محمول Portable Speaker",category:"سماعات وسبيكرات",spec:"Powerful Bass - حامل موبايل - اسأل عن المواصفات",details:"Powerful Bass - حامل موبايل - اسأل عن المواصفات. اسأل عن السعر والتوفر.",price:"",image:"product-54.webp",stock:"اسأل عن التوفر"},
  {id:71,name:"ماوس Zero ZR-1800 جيمينج",category:"إكسسوارات",spec:"1800 DPI - 7 أزرار - سلكي USB",details:"1800 DPI - 7 أزرار - سلكي USB. اسأل عن السعر والتوفر.",price:"",image:"product-47.webp",images:["product-47.webp","product-47b.webp"],stock:"اسأل عن التوفر"},
  {id:72,name:"ماوس HD MAX HD-1000 جيمينج",category:"إكسسوارات",spec:"6D Gaming Mouse - سلكي USB - إضاءة",details:"6D Gaming Mouse - سلكي USB - إضاءة. اسأل عن السعر والتوفر.",price:"",image:"product-48.webp",images:["product-48.webp","product-48b.webp"],stock:"اسأل عن التوفر"},
  {id:73,name:"هارد خارجي WD",category:"قطع غيار",spec:"Portable Hard Drive - USB 3.0 - اسأل عن المساحة",details:"Portable Hard Drive - USB 3.0 - اسأل عن المساحة. اسأل عن السعر والتوفر.",price:"",image:"product-49.webp",images:["product-49.webp","product-49b.webp"],stock:"اسأل عن التوفر"},
