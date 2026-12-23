@@ -1,4 +1,7 @@
 window.NEW_PRODUCTS = [
+ {id:193,name:"بنسة أرجيهات برتقالي",category:"راوترات وشبكات",spec:"Dual-Modular Crimping Tool - قص وتقشير وكبس نوعين أرجيهات",details:"Dual-Modular Crimping Tool - قص وتقشير وكبس نوعين أرجيهات. اسأل عن السعر والتوفر.",price:"",image:"product-169.webp",stock:"اسأل عن التوفر"},
+ {id:194,name:"بادة ماوس جيمينج GAMMA B-350 مضيئة",category:"إكسسوارات",spec:"RGB Gaming Mouse Pad - إضاءة 7 ألوان 14 وضع - USB Plug and Play",details:"RGB Gaming Mouse Pad - إضاءة 7 ألوان 14 وضع - USB Plug and Play. اسأل عن السعر والتوفر.",price:"",image:"product-170.webp",stock:"اسأل عن التوفر"},
+ {id:195,name:"كابل DisplayPort أسود",category:"كابلات وأسلاك نت",spec:"كابل DisplayPort للشاشات",details:"كابل DisplayPort للشاشات. اسأل عن السعر والتوفر.",price:"",image:"product-171.webp",stock:"اسأل عن التوفر"},
  {id:186,name:"بادة ماوس ببجي كبيرة",category:"إكسسوارات",spec:"Mouse Pad ببجي مقاس 30*70 - سطح ناعم للجيمينج",details:"Mouse Pad ببجي مقاس 30*70 - سطح ناعم للجيمينج. اسأل عن السعر والتوفر.",price:"",image:"product-162.webp",stock:"اسأل عن التوفر"},
  {id:187,name:"كيبورد استيراد سلكي",category:"إكسسوارات",spec:"كيبورد استيراد متنوع وفيه منه أشكال",details:"كيبورد استيراد متنوع وفيه منه أشكال. اسأل عن السعر والتوفر.",price:"",image:"product-163.webp",stock:"اسأل عن التوفر"},
  {id:188,name:"اسبراي منظف AKAI أزرق",category:"إكسسوارات",spec:"Video Cleaner - ينضف ويجف بسرعة من غير ما يسيب أثر",details:"Video Cleaner - ينضف ويجف بسرعة من غير ما يسيب أثر. اسأل عن السعر والتوفر.",price:"",image:"product-164.webp",stock:"اسأل عن التوفر"},
