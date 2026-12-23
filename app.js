@@ -8,7 +8,10 @@ const wa=msg=>"https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg);
   if(el) el.href=wa("مرحبًا Ctrl Tech، أريد الاستفسار عن منتجاتكم وخدماتكم.");
 });
 
-const categories=[
+window.MA_PRODUCTS=[...(window.NEW_PRODUCTS||[]),...(window.MA_PRODUCTS||[])].filter((p,i,arr)=>arr.findIndex(x=>x.id===p.id)===i);
+const _cats=[...new Set(window.MA_PRODUCTS.map(p=>p.category).filter(Boolean))];
+const categories=[["الكل","All"],..._cats.map(x=>[x,x])];
+const _oldCategories=[
  ["الكل","All"],
  ["كمبيوتر","Desktops"],
  ["قطع غيار","Components"],
@@ -81,5 +84,9 @@ $("#langBtn").onclick=()=>{
 $("#menuBtn").onclick=()=>$("#nav").classList.toggle("open");
 document.querySelectorAll("nav a").forEach(a=>{ a.onclick=()=>$("#nav").classList.remove("open"); });
 $("#year").textContent=new Date().getFullYear();
-renderCats();
-renderProducts();
+renderCats();renderProducts();
+fetch("prices.json?v="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
+ if(!d)return; const m=d.prices||d;
+ window.MA_PRODUCTS.forEach(p=>{ const v=Array.isArray(m)?(m.find(x=>x.id==p.id)||{}).price:(m[p.id]&&typeof m[p.id]==="object"?m[p.id].price:m[p.id]); if(v)p.price=v; });
+ renderProducts();
+}).catch(()=>{});

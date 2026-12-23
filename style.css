@@ -69,32 +69,27 @@ img{max-width:100%}
 .brand-logo{width:44px;height:44px}.hero-logo{width:210px}}
 @media(max-width:420px){.product-grid{grid-template-columns:repeat(3,1fr)!important}.product-visual{height:92px}}
 
-/* ===== Header design 4: floating, no bar v70 ===== */
-.topbar{position:sticky;top:0;z-index:50;direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:transparent;border:none;box-shadow:none;backdrop-filter:none}
-.hero{margin-top:-86px;padding-top:120px}
-.brand{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:0;direction:ltr}
-.brand-logo{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #19b8e6;box-shadow:0 10px 24px rgba(4,24,43,.35);background:#04182b;z-index:2}
-.brand>span{background:#04182b;border-radius:999px;padding:11px 20px 11px 26px;margin-left:-16px;box-shadow:0 10px 24px rgba(4,24,43,.35)}
-.brand b{display:block;font:900 17px Inter,sans-serif;letter-spacing:.5px;color:#fff;white-space:nowrap;line-height:1.1}
-.brand small{display:none}
-.header-actions{display:flex;align-items:center;gap:8px;order:3}
-.lang{background:#fff;border:none;color:#0b84d8;border-radius:999px;padding:14px 20px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(4,24,43,.18)}
-.lang:active{transform:scale(.95)}
-.menu-btn{display:none;order:1;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#fff;border:none;border-radius:50%;width:56px;height:56px;cursor:pointer;box-shadow:0 10px 24px rgba(4,24,43,.18);padding:0}
-.menu-btn span{display:block;width:22px;height:3px;border-radius:99px;background:#0b1c2c}
-.menu-btn:active{transform:scale(.94)}
+/* ===== Header design 3: wave v72 ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:flex-start;gap:10px;padding:14px 16px 34px;background:linear-gradient(135deg,#04182b,#07304f 60%,#0a4a73);border:none;border-bottom-left-radius:50% 26px;border-bottom-right-radius:50% 26px;box-shadow:0 12px 28px rgba(4,24,43,.3)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #19b8e6;background:#04182b}
+.brand b{display:block;font:900 21px Inter,sans-serif;color:#fff;white-space:nowrap;line-height:1.1}
+.brand small{display:block;font:700 8px Inter,sans-serif;letter-spacing:1.4px;color:#8fd8f2;white-space:nowrap;margin-top:4px}
+.menu-btn{position:absolute;left:16px;top:14px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:linear-gradient(135deg,#0b84d8,#19b8e6);border:none;border-radius:18px;width:54px;height:54px;cursor:pointer;box-shadow:0 8px 18px rgba(11,132,216,.45);padding:0}
+.menu-btn span{display:block;width:22px;height:3px;border-radius:99px;background:#fff}
+.header-actions{position:absolute;left:16px;top:76px}
+.lang{background:#fff;border:none;color:#0b84d8;border-radius:999px;padding:8px 0;width:54px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(4,24,43,.25)}
+.header-actions .wa{display:none}
 @media(max-width:760px){
  .menu-btn{display:flex}
- .topbar nav{display:none;position:absolute;top:calc(100% + 4px);left:12px;right:12px;direction:rtl;background:#fff;border:1px solid #dde8f2;border-radius:20px;flex-direction:column;gap:6px;padding:10px;box-shadow:0 18px 40px rgba(4,24,43,.28)}
+ .topbar nav{display:none;position:absolute;top:calc(100% + 8px);left:12px;right:12px;background:#fff;border:1px solid #dde8f2;border-radius:20px;flex-direction:column;gap:6px;padding:10px;box-shadow:0 18px 40px rgba(4,24,43,.28)}
  .topbar nav.open{display:flex}
  .topbar nav a{padding:13px 16px;border:none;border-radius:12px;background:#f0f7fc;color:#0b3552;font-weight:900;font-size:15px}
- .topbar nav a:active{background:#0b84d8;color:#fff}
- .brand-logo{width:58px;height:58px}
- .brand b{font-size:15px}
- .brand>span{padding:10px 16px 10px 24px}
- .lang{padding:13px 17px}
+ .brand-logo{width:56px;height:56px}.brand b{font-size:19px}
 }
 @media(min-width:761px){
- .topbar nav{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:10px 22px;box-shadow:0 10px 24px rgba(4,24,43,.15);direction:rtl}
- .hero{margin-top:-150px;padding-top:190px}
+ .topbar{align-items:center;padding-bottom:26px}
+ .topbar nav{margin-inline:auto;background:rgba(255,255,255,.1);border-radius:999px;padding:10px 22px}
+ .topbar nav a{color:#fff}
+ .header-actions{position:static}.lang{width:auto;padding:10px 20px}
 }
