@@ -1,0 +1,6 @@
+1) ارفع ملف fix.js في نفس مكان index.html
+2) افتح index.html على GitHub واضغط علامة القلم للتعديل
+3) انزل لآخر الملف قبل </body> وحط السطر ده:
+<script src="fix.js"></script>
+4) اضغط Commit changes
+5) استنى دقيقة واعمل تحديث للموقع
