@@ -13,10 +13,16 @@ label{font-weight:800;display:block;margin:11px 0 5px}input,textarea{width:100%;
 .priceRow{display:flex;gap:8px;align-items:end}.priceRow>div{flex:1}.x{padding:12px;border:0;border-radius:12px;background:#eef3f8;font-weight:900}
 .hidden{display:none}footer{position:fixed;bottom:0;right:0;left:0;background:#fff;padding:10px 12px;box-shadow:0 -2px 12px #0002}
 footer .in{max-width:800px;margin:auto;display:flex;gap:8px}footer button{flex:1;padding:14px;border:0;border-radius:14px;font-weight:900}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{background:#fff;border-radius:16px;padding:10px;text-align:center;cursor:pointer;border:2px solid transparent}
+.pcard.sel{border-color:#0b84d8}.pcard img{width:100%;height:105px;object-fit:contain;background:#f7f9fb;border-radius:12px}
+.pcard b{display:block;font-size:14px;margin-top:7px;line-height:1.4}
+.catTitle{background:#122;color:#fff;border-radius:14px;padding:11px 14px;margin:18px 0 10px;font-weight:900}
+#editor{border:2px solid #0b84d8}
 </style></head><body><header>Ctrl Tech - إدارة المنتجات</header>
 <div class="tabs"><button id="t-edit" class="on" onclick="show('edit')">✏️ تعديل القديم</button><button id="t-add" onclick="show('add')">➕ إضافة جديد</button><button id="t-price" onclick="show('price')">💰 الأسعار</button></div>
 <div class="wrap"><div class="box small" id="src">جاري تحميل المنتجات...</div>
-<section id="page-edit"><input id="search" placeholder="🔍 ابحث باسم المنتج..." oninput="render()" style="margin-bottom:12px"><div id="list"></div></section>
+<section id="page-edit"><input id="search" placeholder="🔍 ابحث باسم المنتج..." oninput="render()" style="margin-bottom:12px"><div id="editor"></div><div id="list"></div></section>
 <section id="page-add" class="hidden"><div class="box"><h2>إضافة منتج جديد</h2>
 <label>اسم المنتج</label><input id="nName"><label>القسم</label><input id="nCat" placeholder="مثال: بادات">
 <label>الوصف</label><textarea id="nDesc" rows="3"></textarea><label>السعر (اختياري)</label><input id="nPrice" inputmode="numeric" placeholder="سيبه فاضي لو مش هيظهر">
@@ -25,7 +31,7 @@ footer .in{max-width:800px;margin:auto;display:flex;gap:8px}footer button{flex:1
 <p class="small">الجديد هيظهر لوحده في الأسعار تحت منتجات جديدة، والصورة هتنزل مضغوطة على موبايلك.</p></div></section>
 <section id="page-price" class="hidden"><h2>أسعار المنتجات القديمة</h2><div id="pricesOld"></div><h2>أسعار المنتجات الجديدة</h2><div id="pricesNew"></div></section></div>
 <footer><div class="in"><button style="background:#159947;color:#fff" onclick="downloadProducts()">⬇️ تنزيل products.js</button><button onclick="location.href='https://github.com/mostafakam7l-ctrl/Ctrl-tech/upload/main'">⬆️ رابط الرفع</button></div></footer>
-<script>let varName='products',items=[],K={};
+<script>let varName='products',items=[],K={},selected=-1;
 function show(p){['edit','add','price'].forEach(x=>{document.getElementById('page-'+x).classList.toggle('hidden',x!==p);document.getElementById('t-'+x).classList.toggle('on',x===p)});scrollTo(0,0)}
 function esc(x){return String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 async function loadScript(src){return new Promise(r=>{const sc=document.createElement('script');sc.src=src+(src.includes('?')?'&':'?')+Date.now();sc.onload=()=>r(1);sc.onerror=()=>r(0);document.head.appendChild(sc)})}
@@ -71,22 +77,36 @@ async function init(){
 
 function render(){
  const q=(search.value||'').trim();list.innerHTML='';pricesOld.innerHTML='';pricesNew.innerHTML='';
+ // محرر المنتج المختار
+ const ed=document.getElementById('editor');
+ if(selected>=0&&items[selected]&&!items[selected].isNew){const p=items[selected],i=selected;
+  ed.innerHTML=`<div class="card" id="editorCard"><div class="top"><img src="${esc(p.image)}" onerror="this.style.visibility='hidden'"><b>تعديل المنتج</b></div>
+  <label>اسم المنتج</label><input value="${esc(p.name)}" oninput="items[${i}].name=this.value">
+  <label>القسم</label><input value="${esc(p.category)}" oninput="items[${i}].category=this.value">
+  <label>الوصف</label><textarea rows="2" oninput="items[${i}].description=this.value">${esc(p.description)}</textarea>
+  <button class="btn" onclick="selected=-1;render()">تم، اقفل التعديل</button>
+  <button class="del" onclick="if(confirm('حذف المنتج ده؟')){items.splice(${i},1);selected=-1;render()}">🗑 حذف المنتج</button></div>`;
+ } else ed.innerHTML='';
+ // تجميع القديم حسب القسم
+ const groups={};
+ items.forEach((p,i)=>{if(p.isNew)return; if(q&&!p.name.includes(q))return; const c=p.category||'بدون قسم';(groups[c]=groups[c]||[]).push(i)});
+ Object.keys(groups).forEach(c=>{
+  const h=document.createElement('div');h.className='catTitle';h.textContent=c+' ('+groups[c].length+')';list.appendChild(h);
+  const g=document.createElement('div');g.className='grid';
+  groups[c].forEach(i=>{const p=items[i];const d=document.createElement('div');d.className='pcard'+(i===selected?' sel':'');
+   d.innerHTML=`<img src="${esc(p.image)}" onerror="this.style.visibility='hidden'"><b>${esc(p.name)}</b>`;
+   d.onclick=()=>{selected=i;render();scrollTo({top:0,behavior:'smooth'})};g.appendChild(d)});
+  list.appendChild(g);
+ });
+ if(!Object.keys(groups).length)list.innerHTML='<div class="box small">مفيش منتجات مطابقة.</div>';
+ // الأسعار
  items.forEach((p,i)=>{
-  if(!p.isNew&&(!q||p.name.includes(q))){
-   const d=document.createElement('div');d.className='card';
-   d.innerHTML=`<div class="top"><img src="${esc(p.image)}" onerror="this.style.visibility='hidden'"><div><span class="badge">${esc(p.category||'بدون قسم')}</span><div class="small">${esc(p.image)}</div></div></div>
-   <label>اسم المنتج</label><input value="${esc(p.name)}" oninput="items[${i}].name=this.value">
-   <label>القسم</label><input value="${esc(p.category)}" oninput="items[${i}].category=this.value">
-   <label>الوصف</label><textarea rows="2" oninput="items[${i}].description=this.value">${esc(p.description)}</textarea>
-   <button class="del" onclick="if(confirm('حذف المنتج ده؟')){items.splice(${i},1);render()}">🗑 حذف المنتج</button>`;
-   list.appendChild(d);}
   const d=document.createElement('div');d.className='card';
   d.innerHTML=`<div class="top"><img src="${esc(p.image)}" onerror="this.style.visibility='hidden'"><b>${esc(p.name)}</b></div>
   <div class="priceRow"><div><label>السعر</label><input inputmode="numeric" value="${esc(p.price??'')}" placeholder="فاضي = مش هيظهر" oninput="items[${i}].price=this.value.trim()===''?'':(+this.value||this.value)"></div>
   <button class="x" onclick="items[${i}].price='';render()">إلغاء السعر</button></div>`;
   (p.isNew?pricesNew:pricesOld).appendChild(d);});
  if(!pricesNew.children.length)pricesNew.innerHTML='<div class="box small">لسه مضفتش منتجات جديدة في المرة دي.</div>';
- if(!list.children.length)list.innerHTML='<div class="box small">مفيش منتجات مطابقة.</div>';
 }
 async function addNew(){
  const name=nName.value.trim();if(!name)return alert('اكتب اسم المنتج');
