@@ -1,7 +1,76 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ctrl Tech - إضافة منتج</title><style>body{font-family:sans-serif;background:#f4f8fc;margin:0;padding:20px;color:#0b1c2c}main{max-width:560px;margin:auto;background:#fff;padding:20px;border-radius:18px}label{display:block;font-weight:700;margin:14px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #dde8f2;border-radius:12px;box-sizing:border-box}button{width:100%;padding:14px;margin-top:16px;border:0;border-radius:12px;background:#0b84d8;color:#fff;font-weight:800;font-size:16px}img{max-width:100%;margin-top:12px;border-radius:12px}</style></head><body><main><h2>إضافة منتج - Ctrl Tech</h2><label>اسم المنتج</label><input id="name"><label>القسم</label><select id="cat"></select><label>المواصفات</label><textarea id="spec"></textarea><label>السعر (اختياري)</label><input id="price" type="number"><label>صورة المنتج</label><input id="img" type="file" accept="image/*"><img id="prev" alt=""><button id="make">ضغط الصورة وتجهيز المنتج</button><label>الكود الجاهز - انسخه وحطه في أول new-products.js بعد القوس [</label><textarea id="out" rows="5" readonly></textarea><button id="copy">نسخ الكود</button><p>الصورة المضغوطة هتنزل باسم product-رقم.webp، ارفعها مع الكود في نفس المشروع.</p></main><script>
-const cats=["اللابات","كمبيوتر","دراعات","هيدفون","السماعات الكبيرة","الاسبيكر الصغير","ماوسات","كيبوردات","حوامل الشاشات","الكابلات","أسلاك نت","مشتركات","شواحن وأدبترات","شنط لابتوب","راوترات وشبكات","كاميرات مراقبة","بطاريات وحجارة","قطع غيار","إكسسوارات"];
-cat.innerHTML=cats.map(c=>`<option>${c}</option>`).join("");
-let nextId=Number(localStorage.getItem("ctrlNextId")||337);
-make.onclick=()=>{const f=img.files[0];if(!name.value||!f){alert("اكتب الاسم واختار الصورة");return}const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);prev.src=c.toDataURL("image/webp",.82);c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`product-${nextId}.webp`;a.click();const esc=x=>x.replace(/"/g,"");out.value=`{id:${nextId},name:"${esc(name.value)}",category:"${cat.value}",spec:"${esc(spec.value)}",details:"${esc(spec.value)}. اسأل عن السعر والتوفر.",price:"${price.value}",image:"product-${nextId}.webp",stock:"اسأل عن التوفر"},`;localStorage.setItem("ctrlNextId",nextId+1);nextId++;},"image/webp",.82)};im.src=URL.createObjectURL(f)};
-copy.onclick=()=>{out.select();navigator.clipboard.writeText(out.value);alert("اتنسخ")};
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ctrl Tech - إدارة المنتجات</title>
+<style>body{font-family:system-ui,Arial;background:#f2f6fb;margin:0;padding:14px;color:#122} .box{background:#fff;border-radius:18px;padding:16px;margin:0 auto 16px;max-width:760px;box-shadow:0 2px 12px #0001} h1,h2{margin:4px 0 12px} label{font-weight:700;display:block;margin:12px 0 5px} input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfdbe8;border-radius:12px;font-size:16px} button{width:100%;padding:14px;border:0;border-radius:14px;background:#0b84d8;color:#fff;font-size:17px;font-weight:800;margin-top:14px} .green{background:#159947}.gray{background:#5b6b7c}.card{display:flex;gap:12px;border:1px solid #e2eaf2;border-radius:16px;padding:12px;margin:12px 0}.card img{width:92px;height:92px;object-fit:contain;background:#fff;border-radius:12px}.grow{flex:1}.small{color:#667;font-size:13px}.row{display:flex;gap:8px}.row>*{flex:1} .del{background:#d33;padding:9px;font-size:14px}.hideprice{background:#eef3f8;color:#123;padding:9px;font-size:14px}</style></head>
+<body>
+<div class="box"><h1>إضافة منتج جديد</h1>
+<label>اسم المنتج</label><input id="nName">
+<label>القسم</label><input id="nCat" placeholder="مثال: بادات">
+<label>الوصف</label><textarea id="nDesc" rows="3"></textarea>
+<label>السعر (اختياري - سيبه فاضي لو مش هيظهر)</label><input id="nPrice" inputmode="numeric">
+<label>صورة المنتج</label><input id="nImg" type="file" accept="image/*">
+<button onclick="addNew()">ضغط الصورة وإضافة المنتج للقائمة</button>
+<p class="small">الصورة المضغوطة هتنزل باسم new-product-رقم.webp ارفعها مع ملف products.js الجديد.</p></div>
+
+<div class="box"><h2>كل المنتجات المعروضة</h2>
+<input id="search" placeholder="ابحث باسم المنتج..." oninput="render()">
+<div id="list">جاري تحميل المنتجات...</div>
+<button class="green" onclick="downloadProducts()">تنزيل products.js بعد التعديل</button>
+<button class="gray" onclick="location.href='https://github.com/mostafakam7l-ctrl/Ctrl-tech/upload/main'">فتح رابط الرفع على GitHub</button>
+<p class="small">عدّل الوصف أو السعر، أو اضغط إلغاء السعر، وبعدين نزّل الملف وارفعه مكان القديم. المنتج الجديد بيتحط أول القائمة.</p></div>
+
+<script src="products.js"></script>
+<script>
+let varName='products', items=[];
+function pick(o,ks){for(const k of ks) if(o&&o[k]!==undefined) return k; return ks[0]}
+let K={};
+function findArray(){
+  for(const k in window){try{const v=window[k]; if(Array.isArray(v)&&v.length&&typeof v[0]==='object'&&(v[0].name||v[0].title)){varName=k;return v}}catch(e){}}
+  return window.products||window.PRODUCTS||[];
+}
+async function init(){
+  try{const t=await (await fetch('products.js?'+Date.now())).text(); const m=t.match(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\[/); if(m) varName=m[1];}catch(e){}
+  items=findArray().slice();
+  const s=items[0]||{};
+  K={name:pick(s,['name','title','productName']),cat:pick(s,['category','cat','section']),desc:pick(s,['description','desc','details']),price:pick(s,['price','cost']),img:pick(s,['image','img','photo','src'])};
+  render();
+}
+function esc(x){return String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function render(){
+  const q=(document.getElementById('search').value||'').trim();
+  const el=document.getElementById('list'); el.innerHTML='';
+  items.forEach((p,i)=>{
+    if(q && !String(p[K.name]||'').includes(q)) return;
+    const d=document.createElement('div'); d.className='card';
+    d.innerHTML=`<img src="${esc(p[K.img]||'')}" onerror="this.style.display='none'"><div class="grow">
+    <b>${esc(p[K.name]||'بدون اسم')}</b><div class="small">${esc(p[K.cat]||'')} - ${esc(p[K.img]||'')}</div>
+    <label>الوصف</label><textarea rows="2" oninput="items[${i}]['${K.desc}']=this.value">${esc(p[K.desc]||'')}</textarea>
+    <label>السعر</label><input inputmode="numeric" value="${esc(p[K.price]??'')}" placeholder="فاضي = السعر مش هيظهر" oninput="setPrice(${i},this.value)">
+    <div class="row"><button class="hideprice" onclick="items[${i}]['${K.price}']='';render()">إلغاء السعر</button>
+    <button class="del" onclick="if(confirm('حذف المنتج ده من العرض؟')){items.splice(${i},1);render()}">حذف المنتج</button></div></div>`;
+    el.appendChild(d);
+  });
+  if(!el.children.length) el.textContent='مفيش منتجات ظاهرة. اتأكد إن الصفحة دي في نفس مكان products.js';
+}
+function setPrice(i,v){items[i][K.price]=v.trim()===''?'':(isNaN(+v)?v:+v)}
+async function addNew(){
+  const name=nName.value.trim(); if(!name) return alert('اكتب اسم المنتج');
+  let img='';
+  const f=nImg.files[0];
+  if(f){ img='new-product-'+Date.now()+'.webp';
+    const bmp=await createImageBitmap(f); const sc=Math.min(1,900/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas'); c.width=bmp.width*sc; c.height=bmp.height*sc;
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=img;a.click()},'image/webp',.82);
+  }
+  const p={}; p[K.name]=name; p[K.cat]=nCat.value.trim(); p[K.desc]=nDesc.value.trim();
+  p[K.price]=nPrice.value.trim()===''?'':(+nPrice.value||nPrice.value.trim()); p[K.img]=img;
+  items.unshift(p); render(); alert('اتضاف أول القائمة. نزّل products.js وارفع الصورة معاه.');
+  window.scrollTo(0,document.body.scrollHeight);
+}
+function downloadProducts(){
+  const clean=items.map(p=>{const o={...p}; if(o[K.price]===''||o[K.price]==null) delete o[K.price]; return o});
+  const txt=`const ${varName} = `+JSON.stringify(clean,null,2)+';\n';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/javascript'})); a.download='products.js'; a.click();
+}
+init();
 </script></body></html>
