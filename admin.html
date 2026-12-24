@@ -18,7 +18,7 @@
 <button class="gray" onclick="location.href='https://github.com/mostafakam7l-ctrl/Ctrl-tech/upload/main'">فتح رابط الرفع على GitHub</button>
 <p class="small">عدّل الوصف أو السعر، أو اضغط إلغاء السعر، وبعدين نزّل الملف وارفعه مكان القديم. المنتج الجديد بيتحط أول القائمة.</p></div>
 
-<script src="products.js"></script>
+<div class="box"><b>مصادر المنتجات:</b><div id="src" class="small">جاري الفحص...</div></div>
 <script>
 let varName='products', items=[];
 function pick(o,ks){for(const k of ks) if(o&&o[k]!==undefined) return k; return ks[0]}
@@ -27,11 +27,44 @@ function findArray(){
   for(const k in window){try{const v=window[k]; if(Array.isArray(v)&&v.length&&typeof v[0]==='object'&&(v[0].name||v[0].title)){varName=k;return v}}catch(e){}}
   return window.products||window.PRODUCTS||[];
 }
+async function loadScript(src){return new Promise(r=>{const sc=document.createElement('script');sc.src=src+(src.includes('?')?'&':'?')+Date.now();sc.onload=()=>r(1);sc.onerror=()=>r(0);document.head.appendChild(sc)})}
+function scanArrays(seen){
+  let found=[];
+  for(const k in window){try{const v=window[k]; if(Array.isArray(v)&&v.length&&typeof v[0]==='object'&&(v[0].name||v[0].title)){ if(!seen.has(v)){seen.add(v); found.push([k,v])}}}catch(e){}}
+  return found;
+}
 async function init(){
-  try{const t=await (await fetch('products.js?'+Date.now())).text(); const m=t.match(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\[/); if(m) varName=m[1];}catch(e){}
-  items=findArray().slice();
+  let files=['products.js'];
+  try{
+    const html=await (await fetch('index.html?'+Date.now())).text();
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    doc.querySelectorAll('script[src]').forEach(x=>{const src=x.getAttribute('src').split('?')[0]; if(/\.js$/i.test(src)&&!files.includes(src)) files.push(src)});
+    window._indexDoc=doc;
+  }catch(e){}
+  const seen=new Set(), report=[]; items=[];
+  for(const f of files){
+    const ok=await loadScript(f);
+    const arrs=scanArrays(seen);
+    let c=0;
+    arrs.forEach(([k,v])=>{ if(f==='products.js') varName=k; v.forEach(p=>{const key=(p.name||p.title||'')+'|'+(p.image||p.img||p.photo||p.src||''); if(!items.some(x=>((x.name||x.title||'')+'|'+(x.image||x.img||x.photo||x.src||''))===key)){items.push(p);c++}})});
+    report.push(f+': '+(ok?c+' منتج':'مش موجود'));
+  }
+  // منتجات مكتوبة في HTML نفسه
+  try{
+    let c=0; const doc=window._indexDoc;
+    if(doc) doc.querySelectorAll('img').forEach(img=>{
+      const card=img.closest('div,article,li'); if(!card) return;
+      const h=card.querySelector('h1,h2,h3,h4,.name,.title'); const name=h?h.textContent.trim():'';
+      const src=img.getAttribute('src')||'';
+      if(name && src && !/logo/i.test(src) && !items.some(x=>(x.name||x.title)===name)){items.push({name:name,category:'من الصفحة',description:'',image:src});c++}
+    });
+    if(c) report.push('index.html: '+c+' منتج');
+  }catch(e){}
+  document.getElementById('src').innerHTML=report.join('<br>')+'<br><b>الإجمالي: '+items.length+' منتج</b>';
   const s=items[0]||{};
-  K={name:pick(s,['name','title','productName']),cat:pick(s,['category','cat','section']),desc:pick(s,['description','desc','details']),price:pick(s,['price','cost']),img:pick(s,['image','img','photo','src'])};
+  K={name:'name',cat:'category',desc:'description',price:'price',img:'image'};
+  // توحيد أسماء الحقول عشان التعديل يشتغل على الكل
+  items=items.map(p=>({name:p.name||p.title||'',category:p.category||p.cat||p.section||'',description:p.description||p.desc||p.details||'',price:p.price??p.cost??'',image:p.image||p.img||p.photo||p.src||''}));
   render();
 }
 function esc(x){return String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
