@@ -11,7 +11,7 @@
     for(let i=0;i<6&&el;i++){
       const r=el.getBoundingClientRect();
       if(r.width>260&&r.height>240&&r.height<700){
-        el.style.setProperty('transform','scale(.62)','important');
+        el.style.setProperty('transform','scale(.58)','important');
         el.style.setProperty('transform-origin','center top','important');
         el.style.setProperty('margin-bottom',(-r.height*0.36)+'px','important');
         el.style.setProperty('margin-top','-10px','important');
