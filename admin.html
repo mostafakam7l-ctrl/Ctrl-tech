@@ -122,8 +122,9 @@ async function addNew(){
  nName.value=nCat.value=nDesc.value=nPrice.value='';nImg.value='';render();show('price');alert('اتضاف تحت في أسعار المنتجات الجديدة');
 }
 function downloadProducts(){
- const clean=items.map(p=>{const o={name:p.name,category:p.category,description:p.description,image:p.image};if(p.price!==''&&p.price!=null)o.price=p.price;return o});
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['const '+varName+' = '+JSON.stringify(clean,null,2)+';\n'],{type:'text/javascript'}));a.download='products.js';a.click();
+ const clean=items.map((p,i)=>{const o={id:i+1,name:p.name,category:p.category,description:p.description,image:p.image};if(p.price!==''&&p.price!=null)o.price=p.price;return o});
+ const code='const products = '+JSON.stringify(clean,null,2)+';\nconst PRODUCTS = products;\nconst allProducts = products;\nwindow.products = products;\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));a.download='products.js';a.click();
 }
 init();
 </script></body></html>
