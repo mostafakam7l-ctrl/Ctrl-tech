@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استرجاع المنتجات</title>
+<style>body{font-family:system-ui,Arial;background:#eef3f8;margin:0;padding:20px;text-align:center}h1{font-size:22px}.box{background:#fff;border-radius:18px;padding:20px;max-width:520px;margin:20px auto;line-height:2}button{width:100%;padding:16px;border:0;border-radius:14px;background:#159947;color:#fff;font-size:18px;font-weight:900}button:disabled{background:#aaa}</style></head>
+<body><h1>استرجاع منتجات Ctrl Tech</h1><div class="box" id="msg">بجمع المنتجات من الملفات الأصلية...</div>
+<div class="box"><button id="dl" disabled onclick="download()">تنزيل products.js الأصلي بالكل</button></div>
+<script>
+let outCode='';
+function parseArr(txt){const m=txt.match(/=\s*(\[[\s\S]*\])\s*;?\s*$/); if(!m)throw 0; return Function('return '+m[1])();}
+async function get(f){const r=await fetch(f+'?'+Date.now()); if(!r.ok)throw 0; return r.text();}
+(async()=>{
+ try{
+  const origTxt=await get('products%20(1).js');
+  const orig=parseArr(origTxt);
+  const prefix=origTxt.slice(0,origTxt.indexOf('[')+1);
+  const suffix=origTxt.slice(origTxt.lastIndexOf(']'));
+  const keys=Object.keys(orig[0]||{});
+  const findKey=(...names)=>keys.find(k=>names.includes(k.toLowerCase()));
+  const kName=findKey('name','title','productname')||'name';
+  const kImg=findKey('image','img','photo','src','picture')||'image';
+  const kCat=findKey('category','cat','section','type')||'category';
+  const kDesc=findKey('description','desc','details')||'description';
+  const kPrice=findKey('price','cost')||'price';
+  const seen=new Set(),all=[];
+  const push=p=>{const key=(p[kName]||p.name||'')+'|'+(p[kImg]||p.image||''); if(seen.has(key))return; seen.add(key); all.push(p);};
+  orig.forEach(push);
+  for(const f of ['new-products.js','products%20(3).js','products%20(4).js']){
+    try{parseArr(await get(f)).forEach(p=>{
+      if(p[kName]!==undefined){push(p);return;}
+      const o={}; o[kName]=p.name||p.title||''; o[kImg]=p.image||p.img||''; o[kCat]=p.category||p.cat||''; o[kDesc]=p.description||p.desc||p.details||''; if(keys.includes('spec'))o.spec=p.description||p.desc||''; if(keys.includes('details'))o.details=(p.description||p.desc||'')+'. اسأل عن السعر والتوفر.'; if(keys.includes('stock'))o.stock='اسأل عن التوفر'; if(keys.includes('id'))o.id=1000+all.length;
+      if(p.price!==''&&p.price!=null)o[kPrice]=p.price;
+      keys.forEach(k=>{if(o[k]===undefined&&orig[0]&&typeof orig[0][k]!=='object')o[k]=typeof orig[0][k]==='number'?0:'';});
+      push(o);
+    });}catch(e){}
+  }
+  outCode=prefix+'\n'+all.map(p=>JSON.stringify(p)).join(',\n')+'\n'+suffix;
+  document.getElementById('msg').innerHTML='اتجمع <b>'+all.length+' منتج</b><br>بنفس صيغة الملف الأصلي بالظبط<br>الخانات: '+keys.join('، ');
+  document.getElementById('dl').disabled=false;
+ }catch(e){document.getElementById('msg').textContent='معرفتش أقرا الملف الأصلي، ابعت سكرين للصفحة دي.';}
+})();
+function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([outCode],{type:'text/javascript'}));a.download='products.js';a.click();}
+</script></body></html>
