@@ -44,7 +44,7 @@ header{position:sticky;top:0;z-index:10;background:#0b1f35;color:#fff;padding:12
 .empty{text-align:center;color:#667085;background:#fff;border-radius:18px;padding:34px 16px}
 footer{text-align:center;color:#667085;padding:24px;font-size:13px}
 </style></head><body>
-<header><div><div class="logo">Ctrl <span>Tech</span></div><div class="tag">إكسسوارات كمبيوتر وموبايل</div></div><button id="cartBtn" onclick="location.hash='#/cart'">🛒 السلة<span id="cartCount">0</span></button></header>
+<header><div><div class="logo">Ctrl <span>Tech</span></div><div class="tag">إكسسوارات كمبيوتر وموبايل</div></div><button id="myOrderBtn" onclick="location.hash='#/myorder'" style="background:#fff;color:#0b1f35;border:0;border-radius:14px;padding:10px 12px;font-weight:900;cursor:pointer;margin-left:8px">📦 طلبي</button><button id="cartBtn" onclick="location.hash='#/cart'">🛒 السلة<span id="cartCount">0</span></button></header>
 <div id="homePage">
 <div class="hero"><h1>كل اللي محتاجه في مكان واحد</h1><p>اختار القسم أو دور على المنتج، ودوس عليه تشوف تفاصيله</p></div>
 <div class="bar"><input class="search" id="q" placeholder="🔍 دور على منتج..."><div class="cats" id="cats"></div></div>
@@ -80,7 +80,7 @@ ${rel.length?'<h2 class="relTitle">منتجات شبهه</h2><main class="grid" 
 window.scrollTo(0,0)}
 function route(){const m=location.hash.match(/^#\/p\/(\d+)$/);
 document.getElementById('cartPage').style.display='none';document.getElementById('confirmPage').style.display='none';
-if(location.hash==='#/confirmed'||location.hash==='#/cancelled'){document.getElementById('homePage').style.display='none';document.getElementById('productPage').style.display='none';showConfirmed(location.hash==='#/cancelled')}
+if(location.hash==='#/confirmed'||location.hash==='#/cancelled'||location.hash==='#/myorder'){document.getElementById('homePage').style.display='none';document.getElementById('productPage').style.display='none';showConfirmed(location.hash==='#/cancelled',location.hash==='#/myorder')}
 else if(location.hash==='#/cart'){document.getElementById('homePage').style.display='none';document.getElementById('productPage').style.display='none';showCart()}
 else if(m)showProduct(+m[1]);else{document.getElementById('productPage').style.display='none';document.getElementById('homePage').style.display='block'}}
 window.addEventListener('hashchange',route);
@@ -110,26 +110,27 @@ const items=Object.entries(CART).map(([i,q])=>({p:PRODUCTS[+i],q})).filter(x=>x.
 const total=items.reduce((a,x)=>a+priceNum(x.p)*x.q,0);
 let msg='طلب جديد من موقع Ctrl Tech\n\n'+items.map(({p,q},n)=>`${n+1}. ${p.name}\nالكمية: ${q} - السعر: ${p.price?p.price+' جنيه':'اسأل عن السعر'}`).join('\n\n');
 msg+=`\n\nالإجمالي: ${total?total+' جنيه':'هيتأكد على واتساب'}\n\nالاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${addr}`;
-localStorage.setItem('ctrlLastOrder',JSON.stringify({msg,name,phone,addr,total,items:items.map(({p,q})=>({name:p.name,q,price:p.price||''}))}));
+localStorage.setItem('ctrlLastOrder',JSON.stringify({status:'confirmed',date:new Date().toLocaleString('ar-EG'),msg,name,phone,addr,total,items:items.map(({p,q})=>({name:p.name,q,price:p.price||''}))}));
 CART={};saveCart();location.hash='#/confirmed';
 window.open('https://wa.me/201215414398?text='+encodeURIComponent(msg),'_blank')}
 
-function showConfirmed(cancelled){const cp=document.getElementById('confirmPage');cp.style.display='block';window.scrollTo(0,0);
+function showConfirmed(cancelled,isMine){cancelled=cancelled||false;const cp=document.getElementById('confirmPage');cp.style.display='block';window.scrollTo(0,0);
 let o=null;try{o=JSON.parse(localStorage.getItem('ctrlLastOrder')||'null')}catch(e){}
-if(!o){cp.innerHTML='<div class="empty"><h2>مفيش طلب</h2></div>';return}
+if(!o){cp.innerHTML='<button class="back" onclick="location.hash=\'\'">← رجوع للمنتجات</button><div class="empty"><div style="font-size:44px">📦</div><h2>لسه معملتش طلب</h2><p>أول ما تأكد طلب هيظهر هنا على طول</p></div>';return}
+if(isMine&&o.status==='cancelled')cancelled=true;
 cp.innerHTML=`<div class="empty" style="text-align:right">
 <div style="text-align:center"><div style="font-size:54px">${cancelled?'❌':'✅'}</div>
-<h1 style="font-size:24px;margin:8px 0">${cancelled?'الطلب اتلغى':'طلبك اتأكد'}</h1>
+<h1 style="font-size:24px;margin:8px 0">${cancelled?'الطلب اتلغى':(isMine?'طلبي':'طلبك اتأكد')}</h1>
 <p style="color:#667085;line-height:1.9">${cancelled?'بعتنا رسالة الإلغاء على واتساب':'شكرًا يا '+esc(o.name)+'، طلبك وصلنا وهنكلمك على '+esc(o.phone)+' للتأكيد'}</p></div>
-<div class="desc">${o.items.map((x,n)=>`${n+1}. ${esc(x.name)} × ${x.q} - ${x.price?esc(x.price)+' جنيه':'اسأل عن السعر'}`).join('<br>')}
-<br><br><b>الإجمالي:</b> ${o.total?o.total+' جنيه':'هيتأكد على واتساب'}<br><b>الدفع:</b> عند الاستلام<br><b>العنوان:</b> ${esc(o.addr)}</div>
+<div class="desc">${o.items.map((x,n)=>`${n+1}. ${esc(x.name)}<br>الكمية: ${x.q} ${x.price?'× '+esc(x.price)+' جنيه = '+(parseFloat(String(x.price).replace(/[^0-9.]/g,''))*x.q)+' جنيه':'- السعر هيتأكد'}`).join('<br><br>')}
+<br><br><b>عدد الأصناف:</b> ${o.items.length} صنف<br><b>إجمالي الكمية:</b> ${o.items.reduce((a,x)=>a+x.q,0)} قطعة<br><b>سعر المنتجات:</b> ${o.total?o.total+' جنيه':'هيتأكد على واتساب'}<br><b>سعر الشحن:</b> هيتأكد حسب العنوان<br><b>الإجمالي:</b> ${o.total?o.total+' جنيه + الشحن':'هيتأكد على واتساب'}<br><b>الدفع:</b> عند الاستلام<br><b>العنوان:</b> ${esc(o.addr)}${o.date?'<br><b>تاريخ الطلب:</b> '+esc(o.date):''}</div>
 ${cancelled?'<button class="wa" style="width:100%;border:0;cursor:pointer;margin-top:14px" onclick="location.hash=\'\'">رجوع للمنتجات</button>'
 :'<button style="width:100%;border:0;cursor:pointer;margin-top:14px;background:#dc2626;color:#fff;font-size:17px;font-weight:900;padding:15px;border-radius:16px" onclick="cancelOrder()">إلغاء الطلب</button><button class="back" style="width:100%;margin-top:10px" onclick="location.hash=\'\'">كمل تصفح المنتجات</button>'}
 </div>`}
 function cancelOrder(){let o=null;try{o=JSON.parse(localStorage.getItem('ctrlLastOrder')||'null')}catch(e){}
 if(!o)return;
 const msg='إلغاء طلب من موقع Ctrl Tech\n\n'+o.items.map((x,n)=>`${n+1}. ${x.name} × ${x.q}`).join('\n')+`\n\nالاسم: ${o.name}\nالموبايل: ${o.phone}\nالعنوان: ${o.addr}\n\nعايز ألغي الطلب ده`;
-location.hash='#/cancelled';
+o.status='cancelled';localStorage.setItem('ctrlLastOrder',JSON.stringify(o));location.hash='#/cancelled';
 window.open('https://wa.me/201215414398?text='+encodeURIComponent(msg),'_blank')}
 updateCartCount();
 draw();route();
