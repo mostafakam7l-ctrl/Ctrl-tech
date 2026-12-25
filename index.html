@@ -39,7 +39,7 @@ header{position:sticky;top:0;z-index:10;background:#0b1f35;color:#fff;padding:12
 .qty{display:flex;align-items:center;gap:10px}.qty button{width:34px;height:34px;border:0;border-radius:10px;background:#eef2f7;font-size:18px;font-weight:900;cursor:pointer}
 .remove{border:0;background:none;color:#dc2626;font-weight:800;cursor:pointer;padding:6px 0}
 .form{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px #0001;margin-top:14px}
-.form input,.form textarea{width:100%;padding:13px;border:1px solid #dbe2ea;border-radius:12px;font-size:16px;margin-bottom:10px;font-family:inherit}
+.form input,.form textarea,.form select{width:100%;padding:13px;border:1px solid #dbe2ea;border-radius:12px;font-size:16px;margin-bottom:10px;font-family:inherit}
 .totalBox{display:flex;justify-content:space-between;font-size:18px;font-weight:900;padding:12px 2px}
 .empty{text-align:center;color:#667085;background:#fff;border-radius:18px;padding:34px 16px}
 footer{text-align:center;color:#667085;padding:24px;font-size:13px}
@@ -85,6 +85,7 @@ else if(location.hash==='#/cart'){document.getElementById('homePage').style.disp
 else if(m)showProduct(+m[1]);else{document.getElementById('productPage').style.display='none';document.getElementById('homePage').style.display='block'}}
 window.addEventListener('hashchange',route);
 
+const SHIPPING={"القاهرة": null, "الجيزة": null, "الإسكندرية": null, "الدقهلية": null, "البحر الأحمر": null, "البحيرة": null, "الفيوم": null, "الغربية": null, "الإسماعيلية": null, "المنوفية": null, "المنيا": null, "القليوبية": null, "الوادي الجديد": null, "السويس": null, "أسوان": null, "أسيوط": null, "بني سويف": null, "بورسعيد": null, "دمياط": null, "الشرقية": null, "جنوب سيناء": null, "كفر الشيخ": null, "مطروح": null, "الأقصر": null, "قنا": null, "شمال سيناء": null, "سوهاج": null};
 let CART={};try{CART=JSON.parse(localStorage.getItem('ctrlCart')||'{}')}catch(e){}
 function saveCart(){localStorage.setItem('ctrlCart',JSON.stringify(CART));updateCartCount()}
 function updateCartCount(){document.getElementById('cartCount').textContent=Object.values(CART).reduce((a,b)=>a+b,0)}
@@ -100,17 +101,20 @@ cp.innerHTML=`<button class="back" onclick="location.hash=''">← كمل شرا�
 items.map(({p,q})=>`<div class="cartItem"><img src="${esc(p.image)}"><div style="flex:1"><h3>${esc(p.name)}</h3><div class="price">${p.price?esc(p.price)+' جنيه':'اسأل عن السعر'}</div><button class="remove" onclick="setQty(${p._i},0)">شيل من السلة</button></div><div class="qty"><button onclick="setQty(${p._i},${q+1})">+</button><b>${q}</b><button onclick="setQty(${p._i},${q-1})">−</button></div></div>`).join('')+
 `<div class="form"><h2 style="margin-top:0;font-size:19px">بيانات التوصيل</h2>
 <input id="cName" placeholder="الاسم بالكامل"><input id="cPhone" placeholder="رقم الموبايل" inputmode="tel">
-<textarea id="cAddr" rows="2" placeholder="العنوان بالتفصيل"></textarea>
-<p style="text-align:center;font-weight:900;color:#067647;background:#ecfdf3;border-radius:12px;padding:11px">💵 الدفع عند الاستلام</p><div class="totalBox"><span>الإجمالي</span><span>${total?total+' جنيه':'هيتأكد على واتساب'}</span></div>
+<select id="cGov" onchange="updateShipping(${total})"><option value="">اختار المحافظة</option><option value="القاهرة">القاهرة</option><option value="الجيزة">الجيزة</option><option value="الإسكندرية">الإسكندرية</option><option value="الدقهلية">الدقهلية</option><option value="البحر الأحمر">البحر الأحمر</option><option value="البحيرة">البحيرة</option><option value="الفيوم">الفيوم</option><option value="الغربية">الغربية</option><option value="الإسماعيلية">الإسماعيلية</option><option value="المنوفية">المنوفية</option><option value="المنيا">المنيا</option><option value="القليوبية">القليوبية</option><option value="الوادي الجديد">الوادي الجديد</option><option value="السويس">السويس</option><option value="أسوان">أسوان</option><option value="أسيوط">أسيوط</option><option value="بني سويف">بني سويف</option><option value="بورسعيد">بورسعيد</option><option value="دمياط">دمياط</option><option value="الشرقية">الشرقية</option><option value="جنوب سيناء">جنوب سيناء</option><option value="كفر الشيخ">كفر الشيخ</option><option value="مطروح">مطروح</option><option value="الأقصر">الأقصر</option><option value="قنا">قنا</option><option value="شمال سيناء">شمال سيناء</option><option value="سوهاج">سوهاج</option></select><textarea id="cAddr" rows="2" placeholder="العنوان بالتفصيل: المدينة / المركز / الشارع / علامة مميزة"></textarea>
+<p style="text-align:center;font-weight:900;color:#067647;background:#ecfdf3;border-radius:12px;padding:11px">💵 الدفع عند الاستلام</p><div class="totalBox" style="font-size:15px;padding-bottom:0"><span>سعر الشحن</span><span id="shipPrice">اختار المحافظة الأول</span></div><div class="totalBox"><span>الإجمالي</span><span id="grandTotal">${total?total+' جنيه + الشحن':'هيتأكد على واتساب'}</span></div>
 ${hasUnpriced?'<p style="color:#b54708;font-size:13px;margin-top:0">في منتجات سعرها هيتأكد معاك على واتساب قبل تأكيد الطلب</p>':''}
 <button class="wa" style="width:100%;border:0;cursor:pointer" onclick="checkout()">✅ تأكيد الطلب على واتساب</button></div>`}
-function checkout(){const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim(),addr=document.getElementById('cAddr').value.trim();
-if(!name||!phone||!addr){alert('اكتب الاسم ورقم الموبايل والعنوان الأول');return}
+function updateShipping(total){const g=document.getElementById('cGov').value;const price=SHIPPING[g];
+document.getElementById('shipPrice').textContent=!g?'اختار المحافظة الأول':(price==null?'هيتأكد على واتساب':price+' جنيه');
+document.getElementById('grandTotal').textContent=total?((price==null)?total+' جنيه + الشحن':(total+price)+' جنيه'):'هيتأكد على واتساب'}
+function checkout(){const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim(),addr=document.getElementById('cAddr').value.trim(),gov=document.getElementById('cGov').value,ship=SHIPPING[gov];
+if(!name||!phone||!gov||!addr){alert('اكتب الاسم ورقم الموبايل واختار المحافظة واكتب العنوان بالتفصيل');return}
 const items=Object.entries(CART).map(([i,q])=>({p:PRODUCTS[+i],q})).filter(x=>x.p);
 const total=items.reduce((a,x)=>a+priceNum(x.p)*x.q,0);
 let msg='طلب جديد من موقع Ctrl Tech\n\n'+items.map(({p,q},n)=>`${n+1}. ${p.name}\nالكمية: ${q} - السعر: ${p.price?p.price+' جنيه':'اسأل عن السعر'}`).join('\n\n');
-msg+=`\n\nالإجمالي: ${total?total+' جنيه':'هيتأكد على واتساب'}\n\nالاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${addr}`;
-localStorage.setItem('ctrlLastOrder',JSON.stringify({status:'confirmed',date:new Date().toLocaleString('ar-EG'),msg,name,phone,addr,total,items:items.map(({p,q})=>({name:p.name,q,price:p.price||''}))}));
+msg+=`\n\nسعر الشحن: ${ship==null?'هيتأكد على واتساب':ship+' جنيه'}\nالإجمالي: ${total?(ship==null?total+' جنيه + الشحن':(total+ship)+' جنيه'):'هيتأكد على واتساب'}\n\nالاسم: ${name}\nالموبايل: ${phone}\nالمحافظة: ${gov}\nالعنوان بالتفصيل: ${addr}`;
+localStorage.setItem('ctrlLastOrder',JSON.stringify({status:'confirmed',gov,ship,date:new Date().toLocaleString('ar-EG'),msg,name,phone,addr,total,items:items.map(({p,q})=>({name:p.name,q,price:p.price||''}))}));
 CART={};saveCart();location.hash='#/confirmed';
 window.open('https://wa.me/201215414398?text='+encodeURIComponent(msg),'_blank')}
 
@@ -123,13 +127,13 @@ cp.innerHTML=`<div class="empty" style="text-align:right">
 <h1 style="font-size:24px;margin:8px 0">${cancelled?'الطلب اتلغى':(isMine?'طلبي':'طلبك اتأكد')}</h1>
 <p style="color:#667085;line-height:1.9">${cancelled?'بعتنا رسالة الإلغاء على واتساب':'شكرًا يا '+esc(o.name)+'، طلبك وصلنا وهنكلمك على '+esc(o.phone)+' للتأكيد'}</p></div>
 <div class="desc">${o.items.map((x,n)=>`${n+1}. ${esc(x.name)}<br>الكمية: ${x.q} ${x.price?'× '+esc(x.price)+' جنيه = '+(parseFloat(String(x.price).replace(/[^0-9.]/g,''))*x.q)+' جنيه':'- السعر هيتأكد'}`).join('<br><br>')}
-<br><br><b>عدد الأصناف:</b> ${o.items.length} صنف<br><b>إجمالي الكمية:</b> ${o.items.reduce((a,x)=>a+x.q,0)} قطعة<br><b>سعر المنتجات:</b> ${o.total?o.total+' جنيه':'هيتأكد على واتساب'}<br><b>سعر الشحن:</b> هيتأكد حسب العنوان<br><b>الإجمالي:</b> ${o.total?o.total+' جنيه + الشحن':'هيتأكد على واتساب'}<br><b>الدفع:</b> عند الاستلام<br><b>العنوان:</b> ${esc(o.addr)}${o.date?'<br><b>تاريخ الطلب:</b> '+esc(o.date):''}</div>
+<br><br><b>عدد الأصناف:</b> ${o.items.length} صنف<br><b>إجمالي الكمية:</b> ${o.items.reduce((a,x)=>a+x.q,0)} قطعة<br><b>سعر المنتجات:</b> ${o.total?o.total+' جنيه':'هيتأكد على واتساب'}<br><b>المحافظة:</b> ${esc(o.gov||'')}<br><b>سعر الشحن:</b> ${o.ship==null?'هيتأكد على واتساب':o.ship+' جنيه'}<br><b>الإجمالي:</b> ${o.total?(o.ship==null?o.total+' جنيه + الشحن':(o.total+o.ship)+' جنيه'):'هيتأكد على واتساب'}<br><b>الدفع:</b> عند الاستلام<br><b>العنوان:</b> ${esc(o.addr)}${o.date?'<br><b>تاريخ الطلب:</b> '+esc(o.date):''}</div>
 ${cancelled?'<button class="wa" style="width:100%;border:0;cursor:pointer;margin-top:14px" onclick="location.hash=\'\'">رجوع للمنتجات</button>'
 :'<button style="width:100%;border:0;cursor:pointer;margin-top:14px;background:#dc2626;color:#fff;font-size:17px;font-weight:900;padding:15px;border-radius:16px" onclick="cancelOrder()">إلغاء الطلب</button><button class="back" style="width:100%;margin-top:10px" onclick="location.hash=\'\'">كمل تصفح المنتجات</button>'}
 </div>`}
 function cancelOrder(){let o=null;try{o=JSON.parse(localStorage.getItem('ctrlLastOrder')||'null')}catch(e){}
 if(!o)return;
-const msg='إلغاء طلب من موقع Ctrl Tech\n\n'+o.items.map((x,n)=>`${n+1}. ${x.name} × ${x.q}`).join('\n')+`\n\nالاسم: ${o.name}\nالموبايل: ${o.phone}\nالعنوان: ${o.addr}\n\nعايز ألغي الطلب ده`;
+const msg='إلغاء طلب من موقع Ctrl Tech\n\n'+o.items.map((x,n)=>`${n+1}. ${x.name} × ${x.q}`).join('\n')+`\n\nالاسم: ${o.name}\nالموبايل: ${o.phone}\nالمحافظة: ${o.gov||''}\nالعنوان بالتفصيل: ${o.addr}\n\nعايز ألغي الطلب ده`;
 o.status='cancelled';localStorage.setItem('ctrlLastOrder',JSON.stringify(o));location.hash='#/cancelled';
 window.open('https://wa.me/201215414398?text='+encodeURIComponent(msg),'_blank')}
 updateCartCount();
