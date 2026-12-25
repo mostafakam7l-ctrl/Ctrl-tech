@@ -114,27 +114,35 @@ const items=Object.entries(CART).map(([i,q])=>({p:PRODUCTS[+i],q})).filter(x=>x.
 const total=items.reduce((a,x)=>a+priceNum(x.p)*x.q,0);
 let msg='طلب جديد من موقع Ctrl Tech\n\n'+items.map(({p,q},n)=>`${n+1}. ${p.name}\nالكمية: ${q} - السعر: ${p.price?p.price+' جنيه':'اسأل عن السعر'}`).join('\n\n');
 msg+=`\n\nسعر الشحن: ${ship==null?'هيتأكد على واتساب':ship+' جنيه'}\nالإجمالي: ${total?(ship==null?total+' جنيه + الشحن':(total+ship)+' جنيه'):'هيتأكد على واتساب'}\n\nالاسم: ${name}\nالموبايل: ${phone}\nالمحافظة: ${gov}\nالعنوان بالتفصيل: ${addr}`;
-localStorage.setItem('ctrlLastOrder',JSON.stringify({status:'confirmed',gov,ship,date:new Date().toLocaleString('ar-EG'),msg,name,phone,addr,total,items:items.map(({p,q})=>({name:p.name,q,price:p.price||''}))}));
+const order={id:Date.now(),status:'confirmed',date:new Date().toLocaleString('ar-EG'),msg,name,phone,addr,gov,ship,total,items:items.map(({p,q})=>({name:p.name,q,price:p.price||''}))};
+let orders=getOrders();orders.push(order);saveOrders(orders);localStorage.setItem('ctrlLastOrder',JSON.stringify(order));
 CART={};saveCart();location.hash='#/confirmed';
 window.open('https://wa.me/201215414398?text='+encodeURIComponent(msg),'_blank')}
 
-function showConfirmed(cancelled,isMine){cancelled=cancelled||false;const cp=document.getElementById('confirmPage');cp.style.display='block';window.scrollTo(0,0);
-let o=null;try{o=JSON.parse(localStorage.getItem('ctrlLastOrder')||'null')}catch(e){}
-if(!o){cp.innerHTML='<button class="back" onclick="location.hash=\'\'">← رجوع للمنتجات</button><div class="empty"><div style="font-size:44px">📦</div><h2>لسه معملتش طلب</h2><p>أول ما تأكد طلب هيظهر هنا على طول</p></div>';return}
-if(isMine&&o.status==='cancelled')cancelled=true;
-cp.innerHTML=`<div class="empty" style="text-align:right">
-<div style="text-align:center"><div style="font-size:54px">${cancelled?'❌':'✅'}</div>
-<h1 style="font-size:24px;margin:8px 0">${cancelled?'الطلب اتلغى':(isMine?'طلبي':'طلبك اتأكد')}</h1>
-<p style="color:#667085;line-height:1.9">${cancelled?'بعتنا رسالة الإلغاء على واتساب':'شكرًا يا '+esc(o.name)+'، طلبك وصلنا وهنكلمك على '+esc(o.phone)+' للتأكيد'}</p></div>
+
+function getOrders(){let orders=[];try{orders=JSON.parse(localStorage.getItem('ctrlOrders')||'[]')}catch(e){}
+if(!orders.length){try{const o=JSON.parse(localStorage.getItem('ctrlLastOrder')||'null');if(o&&o.status!=='cancelled'){o.id=o.id||1;orders=[o]}}catch(e){}}
+orders=orders.filter(o=>o&&o.status!=='cancelled');return orders}
+function saveOrders(orders){localStorage.setItem('ctrlOrders',JSON.stringify(orders.filter(o=>o.status!=='cancelled')))}
+function orderCard(o){return `<div class="empty" style="text-align:right;margin-bottom:14px">
+<div style="text-align:center"><div style="font-size:44px">✅</div><h2 style="margin:6px 0">طلب مؤكد</h2>
+<p style="color:#667085">${o.date?esc(o.date):''}</p></div>
 <div class="desc">${o.items.map((x,n)=>`${n+1}. ${esc(x.name)}<br>الكمية: ${x.q} ${x.price?'× '+esc(x.price)+' جنيه = '+(parseFloat(String(x.price).replace(/[^0-9.]/g,''))*x.q)+' جنيه':'- السعر هيتأكد'}`).join('<br><br>')}
-<br><br><b>عدد الأصناف:</b> ${o.items.length} صنف<br><b>إجمالي الكمية:</b> ${o.items.reduce((a,x)=>a+x.q,0)} قطعة<br><b>سعر المنتجات:</b> ${o.total?o.total+' جنيه':'هيتأكد على واتساب'}<br><b>المحافظة:</b> ${esc(o.gov||'')}<br><b>سعر الشحن:</b> ${o.ship==null?'هيتأكد على واتساب':o.ship+' جنيه'}<br><b>الإجمالي:</b> ${o.total?(o.ship==null?o.total+' جنيه + الشحن':(o.total+o.ship)+' جنيه'):'هيتأكد على واتساب'}<br><b>الدفع:</b> عند الاستلام<br><b>العنوان:</b> ${esc(o.addr)}${o.date?'<br><b>تاريخ الطلب:</b> '+esc(o.date):''}</div>
-${cancelled?'<button class="wa" style="width:100%;border:0;cursor:pointer;margin-top:14px" onclick="location.hash=\'\'">رجوع للمنتجات</button>'
-:'<button style="width:100%;border:0;cursor:pointer;margin-top:14px;background:#dc2626;color:#fff;font-size:17px;font-weight:900;padding:15px;border-radius:16px" onclick="cancelOrder()">إلغاء الطلب</button><button class="back" style="width:100%;margin-top:10px" onclick="location.hash=\'\'">كمل تصفح المنتجات</button>'}
-</div>`}
-function cancelOrder(){let o=null;try{o=JSON.parse(localStorage.getItem('ctrlLastOrder')||'null')}catch(e){}
-if(!o)return;
+<br><br><b>عدد الأصناف:</b> ${o.items.length} صنف<br><b>إجمالي الكمية:</b> ${o.items.reduce((a,x)=>a+x.q,0)} قطعة<br><b>سعر المنتجات:</b> ${o.total?o.total+' جنيه':'هيتأكد على واتساب'}<br><b>المحافظة:</b> ${esc(o.gov||'')}<br><b>سعر الشحن:</b> ${o.ship==null?'هيتأكد على واتساب':o.ship+' جنيه'}<br><b>الإجمالي:</b> ${o.total?(o.ship==null?o.total+' جنيه + الشحن':(o.total+o.ship)+' جنيه'):'هيتأكد على واتساب'}<br><b>الدفع:</b> عند الاستلام<br><b>العنوان بالتفصيل:</b> ${esc(o.addr)}</div>
+<button style="width:100%;border:0;cursor:pointer;margin-top:14px;background:#dc2626;color:#fff;font-size:17px;font-weight:900;padding:15px;border-radius:16px" onclick="cancelOrder(${o.id})">إلغاء الطلب ده</button></div>`}
+function showConfirmed(cancelled,isMine){const cp=document.getElementById('confirmPage');cp.style.display='block';window.scrollTo(0,0);
+const orders=getOrders();saveOrders(orders);
+if(!orders.length){cp.innerHTML='<button class="back" onclick="location.hash=\'\'">← رجوع للمنتجات</button><div class="empty"><div style="font-size:44px">📦</div><h2>مفيش طلبات مؤكدة</h2><p>أول ما تأكد طلب هيظهر هنا على طول</p></div>';return}
+const list=isMine?orders.slice().reverse():[orders[orders.length-1]];
+cp.innerHTML=`<button class="back" onclick="location.hash=''">← رجوع للمنتجات</button>
+<h1 style="font-size:23px;text-align:center">${isMine?'طلباتي المؤكدة':'طلبك اتأكد ✅'}</h1>
+<p style="text-align:center;color:#667085;line-height:1.9">${isMine?'دي الطلبات اللي أكدتها بس':'شكرًا، طلبك وصلنا على واتساب وهنكلمك للتأكيد'}</p>`
++list.map(orderCard).join('')}
+function cancelOrder(id){let orders=getOrders();const o=orders.find(x=>x.id===id)||orders[orders.length-1];if(!o)return;
 const msg='إلغاء طلب من موقع Ctrl Tech\n\n'+o.items.map((x,n)=>`${n+1}. ${x.name} × ${x.q}`).join('\n')+`\n\nالاسم: ${o.name}\nالموبايل: ${o.phone}\nالمحافظة: ${o.gov||''}\nالعنوان بالتفصيل: ${o.addr}\n\nعايز ألغي الطلب ده`;
-o.status='cancelled';localStorage.setItem('ctrlLastOrder',JSON.stringify(o));location.hash='#/cancelled';
+orders=orders.filter(x=>x.id!==o.id);saveOrders(orders);
+try{const last=JSON.parse(localStorage.getItem('ctrlLastOrder')||'null');if(last&&last.id===o.id)localStorage.removeItem('ctrlLastOrder')}catch(e){}
+location.hash='#/myorder';showConfirmed(false,true);
 window.open('https://wa.me/201215414398?text='+encodeURIComponent(msg),'_blank')}
 updateCartCount();
 draw();route();
