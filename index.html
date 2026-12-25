@@ -31,7 +31,7 @@ header{position:sticky;top:0;z-index:10;background:#0b1f35;color:#fff;padding:12
 .relTitle{font-size:18px;margin:22px 4px 4px}
 footer{text-align:center;color:#667085;padding:24px;font-size:13px}
 </style></head><body>
-<header><div><div class="logo">Ctrl <span>Tech</span></div><div class="tag">إكسسوارات كمبيوتر وموبايل</div></div><div style="font-size:26px">🛒</div></header>
+<header><div><div class="logo">Ctrl <span>Tech</span></div><div class="tag">إكسسوارات كمبيوتر وموبايل · تحديث 4</div></div><div style="font-size:26px">🛒</div></header>
 <div id="homePage">
 <div class="hero"><h1>كل اللي محتاجه في مكان واحد</h1><p>اختار القسم أو دور على المنتج، ودوس عليه تشوف تفاصيله</p></div>
 <div class="bar"><input class="search" id="q" placeholder="🔍 دور على منتج..."><div class="cats" id="cats"></div></div>
@@ -45,7 +45,7 @@ PRODUCTS.forEach((p,i)=>p._i=i);
 let cat='الكل';
 const cats=['الكل',...new Set(PRODUCTS.map(p=>p.category||'أخرى'))];
 const catsEl=document.getElementById('cats');
-cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;if(c===cat)b.className='on';b.onclick=()=>{cat=c;[...catsEl.children].forEach(x=>x.classList.toggle('on',x.textContent===c));draw()};catsEl.appendChild(b)});
+cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;if(c===cat)b.className='on';b.onclick=()=>{cat=c;[...catsEl.children].forEach(x=>x.classList.toggle('on',x.textContent===c));window.scrollTo(0,0);draw();setTimeout(()=>window.scrollTo(0,0),50);setTimeout(()=>window.scrollTo(0,0),300)};catsEl.appendChild(b)});
 document.getElementById('q').oninput=draw;
 const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 function card(p){return `<article class="card" onclick="location.hash='#/p/${p._i}'"><img loading="lazy" src="${esc(p.image)}" alt=""><div class="in"><span class="badge">${esc(p.category)}</span><h3>${esc(p.name)}</h3><div class="price">${p.price?esc(p.price)+' جنيه':'اسأل عن السعر'}</div><div class="viewBtn">شوف التفاصيل</div></div></article>`}
