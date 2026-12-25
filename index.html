@@ -146,8 +146,7 @@ location.hash='#/myorder';showConfirmed(false,true);
 window.open('https://wa.me/201215414398?text='+encodeURIComponent(msg),'_blank')}
 updateCartCount();
 draw();route();
-
-
-async function loadPrices(){try{const r=await fetch('https://docs.google.com/spreadsheets/d/1P1UaOGfacJJEiPndYhX4XPDjz9CWbXv_PBhQlh9MHA0/gviz/tq?tqx=out:json&headers=1&cache='+Date.now());const t=await r.text();const j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));j.table.rows.forEach(rw=>{if(!rw.c)return;const id=rw.c[0]&&rw.c[0].v;const price=rw.c[3]&&rw.c[3].v!=null?String(rw.c[3].v).trim():'';if(PRODUCTS[id])PRODUCTS[id].price=price});draw();route();document.querySelector('footer').textContent='Ctrl Tech © 2026 - الأسعار اتربطت ✅'}catch(e){document.querySelector('footer').textContent='Ctrl Tech © 2026 - خطأ ربط الأسعار: '+e.message}}
+async function loadPrices(){try{const r=await fetch('https://opensheet.elk.sh/1P1UaOGfacJJEiPndYhX4XPDjz9CWbXv_PBhQlh9MHA0/ctrl-prices');const rows=await r.json();let n=0;rows.forEach(rw=>{const id=parseInt(rw.id);if(!isNaN(id)&&PRODUCTS[id]){PRODUCTS[id].price=String(rw.price||'').trim();if(PRODUCTS[id].price)n++}});draw();route();document.querySelector('footer').textContent='Ctrl Tech © 2026 - الأسعار اتربطت ✅ '+n}catch(e){document.querySelector('footer').textContent='Ctrl Tech © 2026 - خطأ ربط الأسعار'}}
 loadPrices();
+
 </script></body></html>
