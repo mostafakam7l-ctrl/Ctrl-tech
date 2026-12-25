@@ -146,4 +146,7 @@ location.hash='#/myorder';showConfirmed(false,true);
 window.open('https://wa.me/201215414398?text='+encodeURIComponent(msg),'_blank')}
 updateCartCount();
 draw();route();
+async function loadPrices(){try{const r=await fetch('https://docs.google.com/spreadsheets/d/1P1UaOGfacJJEiPndYhX4XPDjz9CWbXv_PBhQlh9MHA0/gviz/tq?tqx=out:csv&cache='+Date.now());const t=await r.text();const rows=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}else if(c=='"')q=true;else if(c==','){row.push(cur);cur=''}else if(c=='\n'){row.push(cur);rows.push(row);row=[];cur=''}else if(c!='\r')cur+=c}if(cur||row.length){row.push(cur);rows.push(row)}rows.slice(1).forEach(rw=>{const id=parseInt(rw[0]);const price=(rw[3]||'').trim();if(!isNaN(id)&&PRODUCTS[id])PRODUCTS[id].price=price});draw();route()}catch(e){}}
+loadPrices();
+
 </script></body></html>
